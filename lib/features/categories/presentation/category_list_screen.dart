@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/database/app_database.dart';
 import '../../../shared/presentation/empty_state.dart';
+import '../data/category_repository.dart';
 import '../domain/category_colors.dart';
 import '../domain/category_icons.dart';
 import '../domain/category_kind.dart';
@@ -14,10 +15,11 @@ class CategoryListScreen extends ConsumerStatefulWidget {
   const CategoryListScreen({super.key});
 
   @override
-  ConsumerState<CategoryListScreen> createState() => _State();
+  ConsumerState<CategoryListScreen> createState() =>
+      _CategoryListScreenState();
 }
 
-class _State extends ConsumerState<CategoryListScreen>
+class _CategoryListScreenState extends ConsumerState<CategoryListScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tab;
 
@@ -91,11 +93,86 @@ class _CategoryTab extends ConsumerWidget {
             title: 'Belum ada kategori',
           );
         }
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
-          itemCount: list.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
-          itemBuilder: (_, i) => _CategoryTile(category: list[i]),
+        return _ReorderableCategoryList(categories: list);
+      },
+    );
+  }
+}
+
+/// Daftar kategori yang bisa diurutkan dengan drag & drop.
+///
+/// Menyimpan salinan lokal [_items] supaya item langsung pindah saat
+/// di-drop (optimistic UI). Setelah DB selesai update, stream mengirim
+/// data baru dan salinan lokal disinkronkan lagi.
+class _ReorderableCategoryList extends ConsumerStatefulWidget {
+  final List<Category> categories;
+  const _ReorderableCategoryList({required this.categories});
+
+  @override
+  ConsumerState<_ReorderableCategoryList> createState() =>
+      _ReorderableCategoryListState();
+}
+
+class _ReorderableCategoryListState
+    extends ConsumerState<_ReorderableCategoryList> {
+  late List<Category> _items;
+
+  @override
+  void initState() {
+    super.initState();
+    _items = List.of(widget.categories);
+  }
+
+  @override
+  void didUpdateWidget(covariant _ReorderableCategoryList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _items = List.of(widget.categories);
+  }
+
+  Future<void> _onReorder(int oldIndex, int newIndex) async {
+    // ReorderableListView memberi newIndex sebelum item dicabut.
+    if (newIndex > oldIndex) newIndex -= 1;
+    if (newIndex == oldIndex) return;
+
+    setState(() {
+      final moved = _items.removeAt(oldIndex);
+      _items.insert(newIndex, moved);
+    });
+
+    try {
+      await ref
+          .read(categoryRepositoryProvider)
+          .reorder(_items.map((c) => c.id).toList());
+    } catch (e) {
+      if (!mounted) return;
+      // Gagal simpan: kembalikan urutan dari DB.
+      setState(() => _items = List.of(widget.categories));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menyimpan urutan: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ReorderableListView.builder(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+      buildDefaultDragHandles: false,
+      itemCount: _items.length,
+      onReorder: _onReorder,
+      header: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(
+          'Tahan dan geser ikon ≡ untuk mengubah urutan.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+      itemBuilder: (context, i) {
+        final category = _items[i];
+        return Padding(
+          key: ValueKey(category.id),
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _CategoryTile(category: category, index: i),
         );
       },
     );
@@ -104,7 +181,8 @@ class _CategoryTab extends ConsumerWidget {
 
 class _CategoryTile extends StatelessWidget {
   final Category category;
-  const _CategoryTile({required this.category});
+  final int index;
+  const _CategoryTile({required this.category, required this.index});
 
   @override
   Widget build(BuildContext context) {
@@ -130,13 +208,26 @@ class _CategoryTile extends StatelessWidget {
           ),
         ),
         title: Text(category.name),
-        trailing: category.isSystem
-            ? Chip(
-                label: const Text('Sistem', style: TextStyle(fontSize: 11)),
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                padding: EdgeInsets.zero,
-              )
-            : const Icon(Icons.chevron_right),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            category.isSystem
+                ? Chip(
+                    label: const Text('Sistem', style: TextStyle(fontSize: 11)),
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                    padding: EdgeInsets.zero,
+                  )
+                : const Icon(Icons.chevron_right),
+            const SizedBox(width: 4),
+            ReorderableDragStartListener(
+              index: index,
+              child: const Padding(
+                padding: EdgeInsets.all(8),
+                child: Icon(Icons.drag_handle),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

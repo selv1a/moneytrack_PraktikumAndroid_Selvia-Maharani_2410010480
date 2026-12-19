@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 /// - icon: nama icon (dipetakan via `CategoryIcons.fromName`)
 /// - color: ARGB int
 /// - is_system: true → tidak bisa dihapus (Makan, Gaji, dll.)
+/// - sort_order: urutan tampil (kecil = di atas). Ditambah di schema v4.
 class Categories extends Table {
   TextColumn get id => text()();
   TextColumn get workspaceId => text()();
@@ -16,6 +17,7 @@ class Categories extends Table {
   IntColumn get color => integer().nullable()();
   BoolColumn get isSystem => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};

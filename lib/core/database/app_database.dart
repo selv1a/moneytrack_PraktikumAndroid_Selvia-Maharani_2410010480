@@ -24,7 +24,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,7 +43,11 @@ class AppDatabase extends _$AppDatabase {
             // Workspace lama (dari P2) di-seed kategorinya secara LAZY
             // lewat CategoryRepository.forWorkspace.
           }
-          // pertemuan 4: if (from < 4) { ... }
+          if (from < 4) {
+            // P3 Tugas 2: urutan kategori. Semua baris lama default 0.
+            await m.addColumn(categories, categories.sortOrder);
+          }
+          // pertemuan 4: if (from < 5) { ... }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');

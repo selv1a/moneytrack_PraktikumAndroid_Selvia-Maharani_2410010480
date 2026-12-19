@@ -1729,6 +1729,18 @@ class $CategoriesTable extends Categories
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1739,6 +1751,7 @@ class $CategoriesTable extends Categories
     color,
     isSystem,
     createdAt,
+    sortOrder,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1810,6 +1823,12 @@ class $CategoriesTable extends Categories
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
     return context;
   }
 
@@ -1851,6 +1870,10 @@ class $CategoriesTable extends Categories
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
     );
   }
 
@@ -1869,6 +1892,7 @@ class Category extends DataClass implements Insertable<Category> {
   final int? color;
   final bool isSystem;
   final DateTime createdAt;
+  final int sortOrder;
   const Category({
     required this.id,
     required this.workspaceId,
@@ -1878,6 +1902,7 @@ class Category extends DataClass implements Insertable<Category> {
     this.color,
     required this.isSystem,
     required this.createdAt,
+    required this.sortOrder,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1894,6 +1919,7 @@ class Category extends DataClass implements Insertable<Category> {
     }
     map['is_system'] = Variable<bool>(isSystem);
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['sort_order'] = Variable<int>(sortOrder);
     return map;
   }
 
@@ -1909,6 +1935,7 @@ class Category extends DataClass implements Insertable<Category> {
           : Value(color),
       isSystem: Value(isSystem),
       createdAt: Value(createdAt),
+      sortOrder: Value(sortOrder),
     );
   }
 
@@ -1926,6 +1953,7 @@ class Category extends DataClass implements Insertable<Category> {
       color: serializer.fromJson<int?>(json['color']),
       isSystem: serializer.fromJson<bool>(json['isSystem']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
     );
   }
   @override
@@ -1940,6 +1968,7 @@ class Category extends DataClass implements Insertable<Category> {
       'color': serializer.toJson<int?>(color),
       'isSystem': serializer.toJson<bool>(isSystem),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'sortOrder': serializer.toJson<int>(sortOrder),
     };
   }
 
@@ -1952,6 +1981,7 @@ class Category extends DataClass implements Insertable<Category> {
     Value<int?> color = const Value.absent(),
     bool? isSystem,
     DateTime? createdAt,
+    int? sortOrder,
   }) => Category(
     id: id ?? this.id,
     workspaceId: workspaceId ?? this.workspaceId,
@@ -1961,6 +1991,7 @@ class Category extends DataClass implements Insertable<Category> {
     color: color.present ? color.value : this.color,
     isSystem: isSystem ?? this.isSystem,
     createdAt: createdAt ?? this.createdAt,
+    sortOrder: sortOrder ?? this.sortOrder,
   );
   Category copyWithCompanion(CategoriesCompanion data) {
     return Category(
@@ -1974,6 +2005,7 @@ class Category extends DataClass implements Insertable<Category> {
       color: data.color.present ? data.color.value : this.color,
       isSystem: data.isSystem.present ? data.isSystem.value : this.isSystem,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
     );
   }
 
@@ -1987,7 +2019,8 @@ class Category extends DataClass implements Insertable<Category> {
           ..write('icon: $icon, ')
           ..write('color: $color, ')
           ..write('isSystem: $isSystem, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('sortOrder: $sortOrder')
           ..write(')'))
         .toString();
   }
@@ -2002,6 +2035,7 @@ class Category extends DataClass implements Insertable<Category> {
     color,
     isSystem,
     createdAt,
+    sortOrder,
   );
   @override
   bool operator ==(Object other) =>
@@ -2014,7 +2048,8 @@ class Category extends DataClass implements Insertable<Category> {
           other.icon == this.icon &&
           other.color == this.color &&
           other.isSystem == this.isSystem &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.sortOrder == this.sortOrder);
 }
 
 class CategoriesCompanion extends UpdateCompanion<Category> {
@@ -2026,6 +2061,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<int?> color;
   final Value<bool> isSystem;
   final Value<DateTime> createdAt;
+  final Value<int> sortOrder;
   final Value<int> rowid;
   const CategoriesCompanion({
     this.id = const Value.absent(),
@@ -2036,6 +2072,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.color = const Value.absent(),
     this.isSystem = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.sortOrder = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CategoriesCompanion.insert({
@@ -2047,6 +2084,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.color = const Value.absent(),
     this.isSystem = const Value.absent(),
     required DateTime createdAt,
+    this.sortOrder = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        workspaceId = Value(workspaceId),
@@ -2062,6 +2100,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Expression<int>? color,
     Expression<bool>? isSystem,
     Expression<DateTime>? createdAt,
+    Expression<int>? sortOrder,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2073,6 +2112,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       if (color != null) 'color': color,
       if (isSystem != null) 'is_system': isSystem,
       if (createdAt != null) 'created_at': createdAt,
+      if (sortOrder != null) 'sort_order': sortOrder,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2086,6 +2126,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Value<int?>? color,
     Value<bool>? isSystem,
     Value<DateTime>? createdAt,
+    Value<int>? sortOrder,
     Value<int>? rowid,
   }) {
     return CategoriesCompanion(
@@ -2097,6 +2138,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       color: color ?? this.color,
       isSystem: isSystem ?? this.isSystem,
       createdAt: createdAt ?? this.createdAt,
+      sortOrder: sortOrder ?? this.sortOrder,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2128,6 +2170,9 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2145,6 +2190,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
           ..write('color: $color, ')
           ..write('isSystem: $isSystem, ')
           ..write('createdAt: $createdAt, ')
+          ..write('sortOrder: $sortOrder, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3419,6 +3465,7 @@ typedef $$CategoriesTableCreateCompanionBuilder =
       Value<int?> color,
       Value<bool> isSystem,
       required DateTime createdAt,
+      Value<int> sortOrder,
       Value<int> rowid,
     });
 typedef $$CategoriesTableUpdateCompanionBuilder =
@@ -3431,6 +3478,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder =
       Value<int?> color,
       Value<bool> isSystem,
       Value<DateTime> createdAt,
+      Value<int> sortOrder,
       Value<int> rowid,
     });
 
@@ -3480,6 +3528,11 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3532,6 +3585,11 @@ class $$CategoriesTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CategoriesTableAnnotationComposer
@@ -3568,6 +3626,9 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 }
 
 class $$CategoriesTableTableManager
@@ -3606,6 +3667,7 @@ class $$CategoriesTableTableManager
                 Value<int?> color = const Value.absent(),
                 Value<bool> isSystem = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion(
                 id: id,
@@ -3616,6 +3678,7 @@ class $$CategoriesTableTableManager
                 color: color,
                 isSystem: isSystem,
                 createdAt: createdAt,
+                sortOrder: sortOrder,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3628,6 +3691,7 @@ class $$CategoriesTableTableManager
                 Value<int?> color = const Value.absent(),
                 Value<bool> isSystem = const Value.absent(),
                 required DateTime createdAt,
+                Value<int> sortOrder = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 id: id,
@@ -3638,6 +3702,7 @@ class $$CategoriesTableTableManager
                 color: color,
                 isSystem: isSystem,
                 createdAt: createdAt,
+                sortOrder: sortOrder,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
